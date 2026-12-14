@@ -16,7 +16,7 @@ python manage.py test -v 2
 
 結果：**48 tests，全部通過（OK）**。
 
-此結果為原始功能版本的 Windows 本機測試紀錄。個人作品集版保留核心功能及 48 個測試方法，更新介面、文件及初始化資料；公開版尚需在安裝指定 Django 版本後重新執行測試。
+此結果為原始功能版本的 Windows 本機測試紀錄。個人作品集版於 2026-12-14 在 Windows 本機重新執行 48 項測試，全部通過（OK），耗時 4.219 秒。測試截圖：[test-results.png](screenshots/test-results.png)。
 
 ## 2. 自動化測試範圍
 
