@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#172554">
+    <title>{% block title %}AI Agent 納管系統{% endblock %}｜Agent Governance</title>
+    <link rel="stylesheet" href="{% static 'css/workspace.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="sidebar-brand">
+                <img src="{% static 'img/governance-mark.svg' %}" alt="">
+                <div><strong>Agent Governance</strong><small>WORKSPACE</small></div>
+            </div>
+        </div>
+
+        <div class="menu-title">工作台</div>
+        <a href="{% url 'agent_list' %}" class="menu-link {% if request.resolver_match.url_name == 'agent_list' %}active{% endif %}">Agent 管理</a>
+
+        <a href="{% url 'governance_dashboard' %}" class="menu-link">治理儀表板</a>
+        <a href="{% url 'resource_list' %}" class="menu-link">知識庫與工具</a>
+        {% if user.role == "CENTRAL_REVIEWER" %}
+            <div class="menu-title">中央治理</div>
+            <a href="{% url 'review_queue' %}" class="menu-link {% if request.resolver_match.url_name == 'review_queue' %}active{% endif %}">待審版本</a>
+        {% elif user.role == "DEPARTMENT_HEAD" %}
+            <div class="menu-title">部門管理</div>
+            <a href="{% url 'agent_create' %}" class="menu-link {% if request.resolver_match.url_name == 'agent_create' %}active{% endif %}">新增 Agent</a>
+        {% endif %}
+
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <div class="user-chip">
+                <span>目前登入：<strong>{{ user.username }}</strong></span>
+                <span class="role">{{ user.get_role_display }}</span>
+            </div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="topbar-logout">登出</button>
+            </form>
+        </header>
+
+        <main class="content">
+            {% if messages %}
+                <div class="workspace-messages" aria-live="polite">
+                    {% for message in messages %}<div class="workspace-message">{{ message }}</div>{% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

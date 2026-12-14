@@ -1,0 +1,152 @@
+
+{% extends "base.html" %}
+
+{% block title %}停用 Agent{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .card {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        margin-bottom: 20px;
+    }
+
+    .warning {
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        color: #9a3412;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 20px 0;
+    }
+
+    label {
+        display: block;
+        font-weight: bold;
+        margin-top: 20px;
+    }
+
+    textarea {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 12px;
+        margin-top: 8px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 15px;
+        resize: vertical;
+    }
+
+    .error {
+        color: #dc2626;
+        margin-top: 10px;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .disable-btn {
+        background: #dc2626;
+        color: white;
+        padding: 12px 22px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .cancel-btn {
+        background: #e5e7eb;
+        color: #374151;
+        padding: 12px 22px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-header">
+    <h1>停用 Agent</h1>
+    <p>請確認 Agent 資料並填寫停用原因。</p>
+</div>
+
+<div class="card">
+
+    <h2>{{ agent.name }}</h2>
+
+    <p>
+        <strong>所屬部門：</strong>
+        {{ agent.department }}
+    </p>
+
+    <p>
+        <strong>負責主管：</strong>
+        {{ agent.owner }}
+    </p>
+
+    <p>
+        <strong>目前狀態：</strong>
+        {{ agent.get_operational_status_display }}
+    </p>
+
+    <div class="warning">
+        <strong>注意事項</strong>
+        <p>
+            停用後，Agent 將無法繼續正常使用。
+            原有版本、測試報告、審查紀錄及操作歷史都會保留。
+        </p>
+        <p>
+            曾經正式啟用的 Agent，即使停用也不得永久刪除。
+        </p>
+    </div>
+
+    <form method="post"
+          action="{% url 'agent_disable' agent.pk %}">
+
+        {% csrf_token %}
+
+        <label for="reason">停用原因</label>
+
+        <textarea
+            id="reason"
+            name="reason"
+            rows="4"
+            required
+            placeholder="請說明停用原因，例如：發現重大資料安全風險。"
+        ></textarea>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <div class="button-group">
+
+            <button type="submit"
+                    class="disable-btn"
+                    onclick="return confirm('確定要停用這個 Agent 嗎？')">
+                確認停用
+            </button>
+
+            <a href="{% url 'agent_detail' agent.pk %}"
+               class="cancel-btn">
+                取消
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

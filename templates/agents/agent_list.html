@@ -1,0 +1,228 @@
+
+{% extends "base.html" %}
+
+{% block title %}Agent 管理列表{% endblock %}
+
+{% block extra_css %}
+<style>
+    h1, h2 {
+        color: #173747;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .agent-card {
+        background: white;
+        padding: 22px;
+        margin-bottom: 15px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        transition: 0.2s;
+    }
+
+    .agent-card:hover {
+        box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    }
+
+    .agent-card h3 {
+        margin-top: 0;
+        color: #168f86;
+    }
+
+    .agent-card h3 a {
+        color: #168f86;
+        text-decoration: none;
+    }
+
+    .agent-card h3 a:hover {
+        text-decoration: underline;
+    }
+
+    .status {
+        color: #b7791f;
+        font-weight: bold;
+    }
+
+    .empty {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        color: #777;
+    }
+
+    .create-btn {
+        display: inline-block;
+        background: #168f86;
+        color: white;
+        padding: 11px 18px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+    .create-btn:hover {
+        background: #0d756e;
+    }
+
+    .logout-btn {
+        padding: 8px 15px;
+        background: #e5e7eb;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+        <h1>AI Agent 納管系統</h1>
+        <p>管理及查看各部門的 AI Agent。</p>
+    </div>
+
+
+</div>
+
+
+<div class="page-header">
+
+    <div>
+        <h2>Agent 管理列表</h2>
+        <p>目前共有 {{ agents|length }} 個 Agent</p>
+    </div>
+
+    {% if user.role == "DEPARTMENT_HEAD" %}
+        <a href="{% url 'agent_create' %}" class="create-btn">
+            + 新增 Agent
+        </a>
+    {% endif %}
+
+</div>
+
+<!-- Agent 搜尋與篩選 -->
+<div class="agent-card">
+
+    <h3>搜尋與篩選</h3>
+
+    <form method="get">
+
+        <label for="search">關鍵字</label>
+        <input
+            type="text"
+            id="search"
+            name="q"
+            value="{{ keyword }}"
+            placeholder="輸入 Agent 名稱或主管帳號"
+            style="width:100%; padding:10px; margin:8px 0 15px; box-sizing:border-box;"
+        >
+
+        {% if user.role == "CENTRAL_REVIEWER" %}
+
+            <label for="department">所屬部門</label>
+
+            <select
+                name="department"
+                id="department"
+                style="width:100%; padding:10px; margin:8px 0 15px;"
+            >
+                <option value="">全部部門</option>
+
+                {% for department in departments %}
+                    <option
+                        value="{{ department.pk }}"
+                        {% if selected_department == department.pk|stringformat:"s" %}selected{% endif %}
+                    >
+                        {{ department.name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+        {% endif %}
+
+        <label for="status">運作狀態</label>
+
+        <select
+            name="status"
+            id="status"
+            style="width:100%; padding:10px; margin:8px 0 15px;"
+        >
+            <option value="">全部狀態</option>
+
+            {% for value, label in status_choices %}
+                <option
+                    value="{{ value }}"
+                    {% if selected_status == value %}selected{% endif %}
+                >
+                    {{ label }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <label for="version">版本號</label><input id="version" name="version" value="{{ version_q }}" maxlength="30" style="width:100%;padding:10px;margin:8px 0 15px">
+        <label for="review">審查狀態</label><select id="review" name="review" style="width:100%;padding:10px;margin:8px 0 15px"><option value="">全部</option>{% for value,label in review_choices %}{% if user.role != 'CENTRAL_REVIEWER' or value != 'DRAFT' %}<option value="{{ value }}" {% if review_q == value %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}</select>
+        <button type="submit" class="create-btn">
+            搜尋
+        </button>
+
+        <a href="{% url 'agent_list' %}"
+           style="margin-left:12px; color:#168f86; text-decoration:none;">
+            清除條件
+        </a>
+
+    </form>
+
+</div>
+
+
+{% for agent in agents %}
+
+    <div class="agent-card">
+
+        <h3>
+            <a href="{% url 'agent_detail' agent.pk %}">
+                {{ agent.name }}
+            </a>
+        </h3>
+
+        <p>
+            <strong>所屬部門：</strong>
+            {{ agent.department }}
+        </p>
+
+        <p>
+            <strong>負責主管：</strong>
+            {{ agent.owner }}
+        </p>
+
+        <p><strong>最後審查日：</strong>{{ agent.last_review_at|date:"Y-m-d H:i"|default:"尚無審查" }}</p>
+        <p>
+            <strong>運作狀態：</strong>
+            <span class="status">
+                {{ agent.get_operational_status_display }}
+            </span>
+        </p>
+
+    </div>
+
+{% empty %}
+
+    <div class="empty">
+        目前沒有可查看的 Agent 資料。
+    </div>
+
+{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#172554">
+    <title>登入｜Agent Governance Workspace</title>
+    <link rel="stylesheet" href="{% static 'css/workspace.css' %}">
+</head>
+<body>
+<div class="login-page">
+    <section class="login-brand-panel" aria-label="系統品牌介紹">
+        <div class="brand-lockup">
+            <img src="{% static 'img/governance-mark.svg' %}" alt="">
+            <div>
+                <div class="brand-wordmark">AGENT GOVERNANCE</div>
+                <div class="brand-submark">AI GOVERNANCE WORKSPACE</div>
+            </div>
+        </div>
+        <div class="login-copy">
+            <div class="eyebrow">INTERNAL MANAGEMENT PLATFORM</div>
+            <h1>企業 AI Agent<br>治理管理平台</h1>
+            <p>集中管理部門 Agent、版本、知識庫與工具，透過測試驗證及中央審查，建立可追蹤、可管理的企業 AI 應用流程。</p>
+        </div>
+        <div class="login-footer">AGENT GOVERNANCE · PERSONAL PROJECT · LOCAL DEMO</div>
+    </section>
+
+    <main class="login-form-panel">
+        <div class="login-card">
+            <h2>登入系統</h2>
+            <p class="intro">請使用本機展示帳號登入，以存取您所屬角色及部門的管理功能。</p>
+
+            {% if form.errors %}
+                <div class="login-error" role="alert">帳號或密碼不正確，請確認登入資訊後再試一次。</div>
+            {% endif %}
+
+            <form method="post" autocomplete="on">
+                {% csrf_token %}
+                <label class="login-field" for="id_username">使用者帳號</label>
+                {{ form.username }}
+                <label class="login-field" for="id_password">密碼</label>
+                {{ form.password }}
+                <input type="hidden" name="next" value="{{ next }}">
+                <button class="login-submit" type="submit">登入系統</button>
+            </form>
+
+            {% if show_demo_credentials_notice %}
+            <div class="login-demo-notice" role="note" style="margin-top:24px;padding:16px 18px;border-left:3px solid #2563eb;border-radius:4px;background:#eff6ff;color:#334155;font-size:14px;line-height:1.8;">
+                <strong style="display:block;margin-bottom:4px;color:#172554;">本機測試帳號提醒</strong>
+                測試帳號預設密碼：<code style="padding:2px 6px;border:1px solid #dbeafe;border-radius:4px;background:#fff;">Aa12345678</code>
+            </div>
+            {% endif %}
+
+        </div>
+    </main>
+</div>
+</body>
+</html>

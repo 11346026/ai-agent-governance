@@ -1,0 +1,270 @@
+
+:root{--brand:#2563eb;--brand-dark:#1d4ed8;--navy:#172554;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--surface:#fff;--canvas:#f8fafc;--soft:#eff6ff;--danger:#b94a48;--warning:#9b6a1b;--success:#247a58}
+*{box-sizing:border-box}
+body{font-family:Inter,"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;background:var(--canvas);color:var(--ink)}
+a{color:var(--brand-dark)}
+button,input,select,textarea{font:inherit}
+input,select,textarea{border:1px solid #cbd8dc;border-radius:6px;padding:10px 12px;max-width:100%;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(37,99,235,.16);border-color:var(--brand)}
+button,.button,.create-btn,.edit-btn,.view-btn,.submit-btn,.approve-btn,.return-btn{border-radius:6px;transition:background .15s ease,border-color .15s ease;}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px}
+.card,.agent-card,.version-card,.empty{border-color:var(--line)!important;box-shadow:0 1px 2px rgba(23,55,71,.035)}
+h1,h2,h3,h4{color:var(--navy)}
+.error{border:1px solid #f2c8c5}
+/* Login */
+.login-page{min-height:100vh;display:grid;grid-template-columns:minmax(280px,1.05fr) minmax(360px,.95fr);background:#f5f8f8}
+.login-brand-panel{position:relative;overflow:hidden;background:linear-gradient(145deg,#172554 0%,#1e3a8a 58%,#2563eb 100%);color:#fff;padding:clamp(36px,6vw,84px);display:flex;flex-direction:column;justify-content:space-between;min-height:100vh}
+.login-brand-panel:before,.login-brand-panel:after{content:"";position:absolute;border:1px solid rgba(191,219,254,.2);transform:rotate(45deg);pointer-events:none}
+.login-brand-panel:before{width:390px;height:390px;right:-190px;top:12%}.login-brand-panel:after{width:260px;height:260px;right:-110px;top:27%}
+.brand-lockup{display:flex;align-items:center;gap:13px;position:relative;z-index:1}
+.brand-lockup img{width:48px;height:48px;filter:brightness(0) invert(1)}
+.brand-wordmark{font-size:21px;font-weight:750;letter-spacing:.11em;line-height:1.15}.brand-submark{font-size:10px;letter-spacing:.16em;color:#bfdbfe;margin-top:5px}
+.login-copy{position:relative;z-index:1;max-width:510px;margin:64px 0}
+.login-copy .eyebrow{font-size:11px;letter-spacing:.2em;color:#bfdbfe;font-weight:700}
+.login-copy h1{color:#fff;font-size:clamp(30px,4vw,48px);line-height:1.22;letter-spacing:.02em;margin:18px 0}
+.login-copy p{color:#dbeafe;line-height:1.9;font-size:15px;max-width:430px}
+.login-footer{position:relative;z-index:1;color:#bfdbfe;font-size:12px;letter-spacing:.04em}
+.login-form-panel{display:flex;align-items:center;justify-content:center;padding:36px 24px}
+.login-card{width:min(100%,430px);background:#fff;border:1px solid #e0e8e9;border-radius:10px;padding:clamp(26px,4vw,42px);box-shadow:0 12px 38px rgba(24,57,70,.07)}
+.login-card h2{font-size:24px;margin:0 0 8px;color:var(--navy)}
+.login-card .intro{margin:0 0 28px;color:var(--muted);font-size:14px;line-height:1.7}
+.login-field{display:block;margin:17px 0 7px;font-size:13px;font-weight:650;color:#3a5360}
+.login-card input[type=text],.login-card input[type=password]{width:100%;height:46px;margin:0 0 4px}
+.login-submit{width:100%;height:47px;margin-top:22px;border:0;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
+.login-submit:hover{background:var(--brand-dark)}
+.demo-credential-note{margin-top:22px;padding:14px 15px;border-left:3px solid var(--brand);background:#eff6ff;border-radius:4px;color:#334155;font-size:13px;line-height:1.7}
+.demo-credential-note strong{color:#1e40af}.demo-credential-note code{font-family:Consolas,monospace;background:#fff;border:1px solid #d8e6e4;padding:2px 6px;border-radius:4px;font-size:13px}
+.login-error{background:#fff2f0;border:1px solid #f2d0cc;color:#a23d36;border-radius:6px;padding:11px 12px;font-size:13px;margin-bottom:16px}
+@media(max-width:850px){.login-page{grid-template-columns:1fr}.login-brand-panel{min-height:auto;padding:28px 28px 32px}.login-copy{margin:45px 0 30px}.login-copy h1{font-size:32px}.login-footer{display:none}.login-form-panel{padding:28px 18px 42px}}
+/* Workspace shell */
+
+/* Workspace shell */
+
+/* 左側導覽列 */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    width: 250px;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    z-index: 100;
+    background: var(--navy) !important;
+    padding: 25px 16px !important;
+    border-right: 3px solid var(--brand);
+}
+
+/* Logo */
+.sidebar .logo {
+    display: block;
+    width: 100%;
+    padding: 0 8px 24px !important;
+    margin-bottom: 24px !important;
+    border-bottom: 1px solid rgba(255,255,255,.13);
+    flex-shrink: 0;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sidebar-brand img {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    filter: brightness(0) invert(1);
+}
+
+.sidebar-brand strong {
+    font-size: 16px;
+    letter-spacing: .1em;
+    color: #ffffff;
+}
+
+.sidebar-brand small {
+    display: block;
+    color: #bfdbfe;
+    font-size: 9px;
+    letter-spacing: .12em;
+    margin-top: 4px;
+}
+
+/* 分類標題 */
+.sidebar .menu-title {
+    display: block;
+    width: 100%;
+    color: #bfdbfe !important;
+    font-size: 13px !important;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin: 18px 0 9px;
+    padding: 0 10px;
+    line-height: 1.6;
+    flex-shrink: 0;
+}
+
+/* 導覽選單：每個項目獨立一行 */
+.sidebar .menu-link {
+    display: flex !important;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+
+    padding: 11px 14px !important;
+    margin: 2px 0;
+
+    font-size: 16px !important;
+    line-height: 1.5;
+    font-weight: 500;
+
+    color: #b8d0d5;
+    text-decoration: none !important;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    border-radius: 6px !important;
+    flex-shrink: 0;
+}
+
+.sidebar .menu-link:hover {
+    background: rgba(255,255,255,.1) !important;
+    color: #fff !important;
+}
+
+.sidebar .menu-link.active {
+    background: var(--brand) !important;
+    color: #fff !important;
+    font-weight: 700;
+}
+
+/* 右側主要內容 */
+.main-area {
+    background: var(--canvas);
+    margin-left: 250px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.topbar {
+    border-bottom: 1px solid var(--line) !important;
+    padding: 0 30px !important;
+    gap: 16px;
+}
+
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #526b75;
+    font-size: 15px;
+}
+
+.user-chip .role {
+    color: var(--brand-dark);
+    background: var(--soft);
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.topbar-logout {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: #536873;
+    padding: 9px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.topbar-logout:hover {
+    background: #f2f7f7;
+}
+
+.content {
+    padding: 30px !important;
+    max-width: 1500px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.workspace-messages {
+    margin: 0 0 18px;
+}
+
+.workspace-message {
+    padding: 11px 14px;
+    border-radius: 5px;
+    background: #edf7f3;
+    border: 1px solid #d2e9df;
+    color: #27664c;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+/* 平板 */
+@media(max-width:768px) {
+    .sidebar {
+        width: 220px;
+    }
+
+    .main-area {
+        margin-left: 220px !important;
+    }
+
+    .content {
+        padding: 18px !important;
+    }
+
+    .topbar {
+        padding: 0 18px !important;
+    }
+}
+
+/* 手機 */
+@media(max-width:560px) {
+    .sidebar {
+        position: relative !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none;
+        bottom: auto;
+    }
+
+    .sidebar .logo {
+        margin-bottom: 10px !important;
+    }
+
+    .main-area {
+        margin-left: 0 !important;
+    }
+
+    .topbar {
+        height: auto;
+        min-height: 60px;
+        justify-content: space-between !important;
+        flex-wrap: wrap;
+        padding: 12px 18px !important;
+    }
+}
+
+/* Shared governance badges and actions */
+.pill{display:inline-block;border-radius:20px;padding:5px 11px;font-size:13px;background:#eef4f5;color:#35515d}
+.pill.success{background:#e7f5ed;color:#247a58}.pill.warning{background:#fff4dc;color:#8b641f}.pill.danger{background:#fff0ee;color:#a3433e}
+.action-btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border:0;border-radius:6px;background:var(--brand);color:#fff;text-decoration:none;font-size:14px;cursor:pointer}
+.action-btn.secondary{background:#edf5f4;color:#126e68;border:1px solid #cfe5e2}.action-btn.danger{background:var(--danger);color:#fff}

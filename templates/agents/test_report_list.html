@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}測試報告紀錄{% endblock %}
+{% block content %}
+<div class="card" style="max-width:1000px;margin:24px auto;padding:28px;background:white;border:1px solid #ddd;border-radius:10px;">
+    <h1>測試報告紀錄</h1>
+    <p><strong>Agent：</strong>{{ agent.name }}</p>
+    <p><strong>版本：</strong>{{ version.version_number }}</p>
+    <p><strong>目前測試狀態：</strong>{{ version.get_test_status_display }}</p>
+    <p class="muted-note">部門成員可提交測試報告；只有指定負責主管能確認最新報告。最新報告確認通過後，才能提交中央審查。</p>
+    {% for report in reports %}
+        <section style="background:#f8fafc;border:1px solid #dce2ea;border-radius:8px;padding:18px;margin-top:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h3>測試結果：{{ report.get_result_display }}</h3>
+                {% if report.is_confirmed %}<span class="pill success">已由主管確認</span>{% else %}<span class="pill warning">待負責主管確認</span>{% endif %}
+            </div>
+            <p><strong>測試人員：</strong>{{ report.tested_by.username }}</p>
+            <p><strong>測試時間：</strong>{{ report.tested_at|date:"Y-m-d H:i" }}</p>
+            <p><strong>測試案例：</strong></p>
+            <ol>{% for case in report.test_cases %}<li>{{ case }}</li>{% endfor %}</ol>
+            <p><strong>測試備註：</strong>{{ report.remark|default:"無" }}</p>
+            {% if report.is_confirmed %}
+                <p><strong>確認主管：</strong>{{ report.confirmed_by.username }}｜{{ report.confirmed_at|date:"Y-m-d H:i" }}</p>
+            {% elif report.pk == latest_report.pk and user.role == "DEPARTMENT_HEAD" and user.pk == agent.owner_id and agent.operational_status != "DISABLED" and version.review_status == "DRAFT" %}
+                <form method="post" action="{% url 'test_report_confirm' agent.pk version.pk report.pk %}" onsubmit="return confirm('確認這份最新測試報告的結果？');">
+                    {% csrf_token %}<button type="submit" class="action-btn">確認測試結果</button>
+                </form>
+            {% endif %}
+        </section>
+    {% empty %}<p style="color:#777;">目前尚無測試報告。</p>{% endfor %}
+    <p style="margin-top:22px;"><a href="{% url 'agent_detail' agent.pk %}">← 返回 Agent 詳細資料</a></p>
+</div>
+{% endblock %}

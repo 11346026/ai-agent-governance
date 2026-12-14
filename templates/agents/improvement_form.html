@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}提出改善建議{% endblock %}
+{% block content %}<h1>中央改善建議</h1><p>{{ version.agent.name }} ｜ 來源版本 {{ version.version_number }}</p><p>改善建議僅供部門參考，由部門自行決定是否採納，不須結案。若風險必須先修正，請另外退回待審版本；重大風險可緊急停用。</p><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">建立改善建議</button></form><p><a href="{% url 'agent_detail' version.agent_id %}">返回 Agent</a></p>{% endblock %}

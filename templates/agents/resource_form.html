@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}資源登錄{% endblock %}
+{% block content %}<h1>{% if editing %}編輯{% else %}登錄{% endif %}知識庫／工具草稿</h1><p>請勿填入 API 金鑰、密碼、機密文件內容或實際連線憑證。</p><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">儲存草稿</button></form><p><a href="{% url 'resource_list' %}">返回資源管理</a></p>{% endblock %}

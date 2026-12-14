@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}治理儀表板{% endblock %}
+{% block extra_css %}<style>.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}.stat{background:white;border:1px solid #dce5e8;border-radius:8px;padding:20px}.stat strong{display:block;color:#126e68;font-size:30px;margin:6px 0}.stat small{color:#687b87}.dash-panel{margin-top:20px;background:white;padding:20px;border:1px solid #dce5e8;border-radius:8px}.dash-panel table{width:100%;border-collapse:collapse}.dash-panel td,.dash-panel th{text-align:left;padding:10px;border-bottom:1px solid #e5e8eb}</style>{% endblock %}
+{% block content %}<h1>企業 AI Agent 治理總覽</h1><p>統計僅包含目前角色可查看的資料。</p>
+<h2>Agent 納管概況</h2><div class="stats"><div class="stat">納管總數<strong>{{ total }}</strong></div>{% for s in statuses %}<div class="stat">{{ s.label }}<strong>{{ s.count }}</strong></div>{% endfor %}</div>
+<p class="muted">備註：尚未啟用包含草稿、審查中及已核准但尚未正式啟用的 Agent。</p>
+<section class="dash-panel"><h2>待審案件</h2><table><tbody><tr><th>Agent 版本</th><td>{{ pending }} 件</td></tr><tr><th>知識庫</th><td>{{ pending_knowledge }} 件</td></tr><tr><th>工具</th><td>{{ pending_tools }} 件</td></tr></tbody></table></section>
+<section class="dash-panel"><h2>各部門納管概況</h2><div style="overflow-x:auto"><table><thead><tr><th>部門</th><th>總數</th><th>啟用</th><th>未啟用</th><th>停用</th></tr></thead><tbody>{% for d in departments %}<tr><td>{{ d.name }}{% if not d.is_active %}（停用部門）{% endif %}</td><td>{{ d.agent_count }}</td><td>{{ d.active_count }}</td><td>{{ d.not_launched_count }}</td><td>{{ d.disabled_count }}</td></tr>{% empty %}<tr><td colspan="5">無部門</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

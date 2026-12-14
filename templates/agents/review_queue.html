@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}中央審查管理{% endblock %}
+{% block extra_css %}
+<style>
+.review-intro{color:#687b87;margin-top:-4px}.review-panel{background:#fff;border:1px solid #dce5e8;border-radius:8px;padding:22px;margin-top:20px}.review-item{border:1px solid #dce5e8;border-radius:7px;padding:20px;margin-top:16px;background:#fbfdfd}.review-item h3{margin:0 0 12px;color:#173747}.review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px}.review-grid p{margin:6px 0}.review-section{border-top:1px solid #e6edef;margin-top:16px;padding-top:12px}.review-status{display:inline-block;background:#fff4dc;color:#855c19;padding:4px 9px;border-radius:4px;font-size:12px}.view-btn{display:inline-block;padding:9px 13px;background:#edf5f4;color:#126e68;text-decoration:none;border:1px solid #cfe5e2}.approve-btn{padding:10px 16px;background:#168b68;color:#fff;border:0;cursor:pointer}.return-btn{padding:10px 16px;background:#a94d49;color:#fff;border:0;cursor:pointer}.review-form{margin-top:18px;padding-top:15px;border-top:1px solid #e6edef}.review-form textarea{display:block;width:100%;max-width:100%;margin:8px 0 12px;min-height:78px}.review-error{background:#fff2f0;color:#963b35;border:1px solid #f0d0cc;padding:12px;border-radius:5px;margin:12px 0}.review-empty{color:#687b87;padding:20px 0}.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}.page-heading h1{margin-bottom:6px}
+@media(max-width:650px){.review-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>中央審查管理</h1><p class="review-intro">檢視部門提交的 Agent 版本、測試證據與審查資訊。</p></div></div>
+<section class="review-panel">
+    <h2>待審版本 <span style="font-size:14px;font-weight:400;color:#687b87;">{{ pending_versions|length }} 個</span></h2>
+    {% if error %}<div class="review-error" role="alert">{{ error }}</div>{% endif %}
+    {% for version in pending_versions %}
+        <article class="review-item">
+            <h3>{{ version.agent.name }}</h3>
+            <div class="review-grid">
+                <p><strong>所屬部門：</strong>{{ version.agent.department.name }}</p>
+                <p><strong>負責主管：</strong>{{ version.agent.owner.username }}</p>
+                <p><strong>版本：</strong>{{ version.version_number }}</p>
+                <p><strong>審查狀態：</strong><span class="review-status">{{ version.get_review_status_display }}</span></p>
+                <p><strong>測試狀態：</strong>{{ version.get_test_status_display }}</p>
+                <p><strong>測試報告：</strong><a href="{% url 'test_report_list' version.agent.pk version.pk %}">查看（{{ version.test_reports.count }}）</a></p>
+            </div>
+            <div class="review-section"><strong>版本用途</strong><p>{{ version.purpose }}</p></div>
+            <div class="review-section"><strong>知識庫</strong>
+                {% for kb in version.knowledge_bases %}<p>{{ kb.name }}：{{ kb.description }}</p>{% empty %}<p>尚未設定</p>{% endfor %}
+            </div>
+            <div class="review-section"><strong>使用工具</strong>
+                {% for tool in version.tools %}<p>{{ tool.name }}：{{ tool.description }}</p>{% empty %}<p>尚未設定</p>{% endfor %}
+            </div>
+            {% if not version.resources.exists %}<div class="review-section"><strong>未使用知識庫或工具的原因</strong><p>{{ version.resource_usage_reason|default:"尚未填寫；請確認是否符合 Agent 用途。" }}</p></div>{% endif %}
+            {% with latest_report=version.test_reports.first %}
+                {% if latest_report %}<div class="review-section"><strong>最新測試確認</strong><p>{% if latest_report.is_confirmed %}已由 {{ latest_report.confirmed_by.username }} 確認（{{ latest_report.confirmed_at|date:"Y-m-d H:i" }}）{% else %}尚未由負責主管確認{% endif %}</p></div>{% endif %}
+            {% endwith %}
+            <div class="review-section"><p><strong>修改說明：</strong>{{ version.change_description|default:"無" }}</p><a href="{% url 'agent_detail' version.agent.pk %}" class="view-btn">查看 Agent 詳細資料</a></div>
+            <div class="review-form">
+                <h4>審查決策</h4>
+                {% if version.agent.operational_status == "DISABLED" %}
+                    <div class="review-error" role="alert">此 Agent 已停用。此待審版本不可核准，請填寫原因退回以結束待審流程。</div>
+                {% else %}
+                    <p><a href="{% url 'improvement_create' version.agent.pk version.pk %}">提出改善建議</a>（不會自動核准或退回）</p>
+                    <form method="post" action="{% url 'agent_version_approve' version.agent.pk version.pk %}" onsubmit="return confirm('確定核准此版本？核准後仍須經正式啟用程序才會成為目前使用版本。');">
+                        {% csrf_token %}<button type="submit" class="approve-btn">核准版本</button>
+                    </form>
+                {% endif %}
+                <form method="post" action="{% url 'agent_version_return' version.agent.pk version.pk %}" style="margin-top:14px;" onsubmit="return confirm('確定退回此版本？');">
+                    {% csrf_token %}<label for="reason-{{ version.pk }}">{% if version.agent.operational_status == "DISABLED" %}結束待審原因（必填）{% else %}退回原因（必填）{% endif %}</label><textarea id="reason-{{ version.pk }}" name="reason" required maxlength="5000" placeholder="請具體說明需要補充或改善的地方"></textarea><button type="submit" class="return-btn">{% if version.agent.operational_status == "DISABLED" %}退回並結束待審{% else %}退回版本{% endif %}</button>
+                </form>
+            </div>
+        </article>
+    {% empty %}<p class="review-empty">目前沒有等待審查的 Agent 版本。</p>{% endfor %}
+</section>
+{% endblock %}

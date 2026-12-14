@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}知識庫與工具{% endblock %}
+{% block content %}
+<h1>知識庫與工具管理</h1>
+<p>先由部門登錄，主管送審，中央核准，才能綁定至 Agent 版本。核准後不得覆寫原定義。</p>
+<p><a href="{% url 'resource_list' %}">全部</a> ｜ {% for value,label in kinds %}<a href="?kind={{ value }}">{{ label }}</a> ｜ {% endfor %}{% if user.role != 'CENTRAL_REVIEWER' %}<a href="{% url 'resource_create' %}">＋ 登錄資源</a>{% endif %}</p>
+{% for r in resources %}
+<section class="card" style="background:white;border:1px solid #dce5e8;border-radius:8px;padding:20px;margin:16px 0">
+<h2>{{ r.name }}</h2><p>{{ r.department }} ｜ {{ r.get_kind_display }} ｜ {{ r.get_status_display }}</p><p>{{ r.description }}</p>
+{% if r.status == 'DRAFT' and user.role != 'CENTRAL_REVIEWER' %}
+<a href="{% url 'resource_edit' r.pk %}">編輯草稿</a>
+{% if user.role == 'DEPARTMENT_HEAD' %}<form method="post" action="{% url 'resource_transition' r.pk 'submit' %}">{% csrf_token %}<button type="submit">提交資源審查</button></form>{% endif %}
+{% elif r.status == 'IN_REVIEW' and user.role == 'CENTRAL_REVIEWER' %}
+<form method="post" action="{% url 'resource_transition' r.pk 'approve' %}">{% csrf_token %}<button type="submit">核准此資源</button></form>
+<form method="post" action="{% url 'resource_transition' r.pk 'return' %}">{% csrf_token %}<label>退回原因 <textarea name="reason" required maxlength="5000"></textarea></label><button type="submit">退回資源</button></form>
+{% endif %}
+<details><summary>資源變更歷史</summary>{% for event in r.events.all %}<p>{{ event.created_at|date:'Y-m-d H:i' }} ｜ {{ event.action }} ｜ {{ event.actor.username }} ｜ {{ event.reason }}</p>{% empty %}<p>尚無紀錄</p>{% endfor %}</details>
+</section>
+{% empty %}<p>目前沒有可查看的資源。</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,145 @@
+
+{% extends "base.html" %}
+
+{% block title %}編輯基本資料{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .card {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        margin-bottom: 20px;
+    }
+
+    h1, h2 {
+        color: #173747;
+    }
+
+    label {
+        display: block;
+        margin-top: 18px;
+        font-weight: bold;
+    }
+
+    input {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 12px;
+        margin-top: 8px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 15px;
+    }
+
+    .help-text {
+        color: #64748b;
+        font-size: 14px;
+        margin-top: 8px;
+    }
+
+    .error {
+        color: #dc2626;
+        font-size: 14px;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .save-btn {
+        background: #168f86;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .cancel-btn {
+        background: #e5e7eb;
+        color: #374151;
+        padding: 12px 24px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+    .save-btn:hover {
+        background: #0d756e;
+    }
+
+    .cancel-btn:hover {
+        background: #d1d5db;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-header">
+    <h1>編輯基本資料</h1>
+    <p>修改 Agent 的基本資料。</p>
+</div>
+
+<div class="card">
+
+    <h2>基本資料</h2>
+
+    <p>
+        <strong>目前 Agent：</strong>
+        {{ agent.name }}
+    </p>
+
+    <p>
+        <strong>所屬部門：</strong>
+        {{ agent.department }}
+    </p>
+
+    <p>
+        <strong>負責主管：</strong>
+        {{ agent.owner }}
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label for="{{ form.name.id_for_label }}">
+            Agent 名稱
+        </label>
+
+        {{ form.name }}
+
+        {% for error in form.name.errors %}
+            <p class="error">{{ error }}</p>
+        {% endfor %}
+
+        <p class="help-text">
+            修改名稱不會影響既有版本、測試報告及審查紀錄。
+        </p>
+
+        <div class="button-group">
+
+            <button type="submit" class="save-btn">
+                儲存修改
+            </button>
+
+            <a href="{% url 'agent_detail' agent.pk %}"
+               class="cancel-btn">
+                取消
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

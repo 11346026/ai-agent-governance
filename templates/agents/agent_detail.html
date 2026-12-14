@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Agent 詳細資料{% endblock %}
+{% block extra_css %}
+<style>
+.detail-wrap{max-width:1180px;margin:0 auto}.detail-card{background:#fff;border:1px solid #dce5e8;border-radius:10px;padding:22px;margin:16px 0;box-shadow:0 1px 2px rgba(23,55,71,.035)}
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.detail-head h1{margin:0 0 8px;font-size:27px}.detail-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;margin-top:18px}.detail-meta p{margin:0;line-height:1.7}.pill{display:inline-block;border-radius:20px;padding:5px 11px;font-size:13px;background:#eef4f5;color:#35515d}.pill.success{background:#e7f5ed;color:#247a58}.pill.warning{background:#fff4dc;color:#8b641f}.pill.danger{background:#fff0ee;color:#a3433e}
+.action-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.action-btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border:0;border-radius:6px;background:#168f86;color:white;text-decoration:none;font-size:14px;cursor:pointer}.action-btn.secondary{background:#edf5f4;color:#126e68;border:1px solid #cfe5e2}.action-btn.danger{background:#b94a48;color:white}.version-list{display:grid;gap:12px}.version-item{border:1px solid #dce5e8;border-radius:8px;background:#fbfdfd;padding:16px}.version-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.version-top h3{margin:0;color:#168f86;font-size:20px}.version-summary{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.version-item p{line-height:1.65}.version-item details,.detail-card details{border-top:1px solid #e5ecee;margin-top:12px;padding-top:10px}.version-item summary,.detail-card summary{cursor:pointer;font-weight:650;color:#24505a;padding:5px 0}.subsection{padding:10px 0;border-bottom:1px solid #edf1f2}.subsection:last-child{border-bottom:0}.subsection h4{margin:4px 0 8px}.muted-note{color:#687b87;font-size:13px}.history-row{padding:12px 0;border-bottom:1px solid #edf1f2}.history-row:last-child{border-bottom:0}
+@media(max-width:650px){.detail-card{padding:16px}.detail-meta{grid-template-columns:1fr}.detail-head h1{font-size:23px}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="detail-wrap">
+    <div class="detail-card">
+        <div class="detail-head">
+            <div>
+                <h1>{{ agent.name }}</h1>
+                <div class="version-summary">
+                    <span class="pill {% if agent.operational_status == 'ACTIVE' %}success{% elif agent.operational_status == 'DISABLED' %}danger{% else %}warning{% endif %}">{{ agent.get_operational_status_display }}</span>
+                </div>
+            </div>
+            {% if agent.operational_status != "DISABLED" and user.role == "DEPARTMENT_HEAD" and user.id == agent.owner_id %}
+                <a href="{% url 'agent_edit' agent.pk %}" class="action-btn secondary">編輯基本資料</a>
+            {% endif %}
+        </div>
+        <div class="detail-meta">
+            <p><strong>所屬部門：</strong>{{ agent.department }}</p>
+            <p><strong>負責主管：</strong>{{ agent.owner.username }}</p>
+            <p><strong>建立者：</strong>{{ agent.created_by.username }}</p>
+            <p><strong>建立時間：</strong>{{ agent.created_at|date:"Y-m-d H:i" }}</p>
+            <p><strong>最後審查日：</strong>{{ agent.last_review_at|date:"Y-m-d H:i"|default:"尚無審查" }}</p>
+        </div>
+        {% if agent.operational_status != "DISABLED" %}
+            <div class="action-row">
+                {% if user.role == "DEPARTMENT_HEAD" and user.id == agent.owner_id %}
+                    <a href="{% url 'agent_version_create' agent.pk %}" class="action-btn">＋ 建立新版本</a>
+                    <a href="{% url 'agent_disable' agent.pk %}" class="action-btn danger">停用 Agent</a>
+                {% elif user.role == "CENTRAL_REVIEWER" %}
+                    <a href="{% url 'agent_disable' agent.pk %}" class="action-btn danger">緊急停用 Agent</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <section class="detail-card">
+        <div class="detail-head"><div><h2>版本管理</h2><p class="muted-note">正式版本保持不變；需要調整時建立新版草稿。</p></div></div>
+        <div class="version-list">
+        {% for version in agent.versions.all %}
+            <article class="version-item">
+                <div class="version-top">
+                    <h3>版本 {{ version.version_number }}</h3>
+                    {% if version.is_current %}<span class="pill success">目前正式版本</span>{% else %}<span class="pill">非正式版本</span>{% endif %}
+                </div>
+                <div class="version-summary">
+                    <span class="pill {% if version.review_status == 'APPROVED' %}success{% elif version.review_status == 'IN_REVIEW' %}warning{% endif %}">審查：{{ version.get_review_status_display }}</span>
+                    <span class="pill {% if version.test_status == 'PASSED' %}success{% elif version.test_status == 'FAILED' %}danger{% else %}warning{% endif %}">測試：{{ version.get_test_status_display }}</span>
+                    {% if version.resources.exists %}<span class="pill">已綁定資源 {{ version.resources.count }} 項</span>{% else %}<span class="pill">未綁定資源</span>{% endif %}
+                </div>
+                <p><strong>版本用途：</strong>{{ version.purpose }}</p>
+                <div class="action-row">
+                    {% if agent.operational_status != "DISABLED" and user.role == "DEPARTMENT_MEMBER" and version.review_status == "DRAFT" %}
+                        <a href="{% url 'agent_version_edit' agent.pk version.pk %}" class="action-btn secondary">維護版本設定</a>
+                    {% endif %}
+                    {% if agent.operational_status != "DISABLED" and user.role == "DEPARTMENT_HEAD" and user.id == agent.owner_id and version.review_status == "DRAFT" %}
+                        <a href="{% url 'agent_version_edit' agent.pk version.pk %}" class="action-btn secondary">編輯版本設定</a>
+                    {% endif %}
+                    <a href="{% url 'test_report_list' agent.pk version.pk %}" class="action-btn secondary">測試報告（{{ version.test_reports.count }}）</a>
+                    {% if agent.operational_status != "DISABLED" and version.review_status == "DRAFT" and user.role != "CENTRAL_REVIEWER" %}
+                        <a href="{% url 'test_report_create' agent.pk version.pk %}" class="action-btn secondary">新增測試報告</a>
+                    {% endif %}
+                    {% if agent.operational_status != "DISABLED" and user.role == "DEPARTMENT_HEAD" and user.id == agent.owner_id and version.review_status == "DRAFT" %}
+                        {% with latest_report=version.test_reports.first %}
+                            {% if latest_report and latest_report.is_confirmed and latest_report.confirmed_by_id == agent.owner_id and latest_report.result == 'PASSED' and version.test_status == 'PASSED' %}
+                                {% if version.resources.exists or version.resource_usage_reason %}
+                                    <form method="post" action="{% url 'agent_version_submit' agent.pk version.pk %}" onsubmit="return confirm('確定提交此版本進行中央審查？');">{% csrf_token %}<button type="submit" class="action-btn">提交中央審查</button></form>
+                                {% else %}<span class="muted-note">請先填寫不使用知識庫或工具的原因</span>{% endif %}
+                            {% else %}
+                                <span class="muted-note">須由負責主管確認最新測試通過後才能送審</span>
+                            {% endif %}
+                        {% endwith %}
+                    {% endif %}
+                    {% if agent.operational_status != "DISABLED" and user.role == "DEPARTMENT_HEAD" and user.id == agent.owner_id and version.review_status == "APPROVED" and version.test_status == "PASSED" and not version.is_current %}
+                        <form method="post" action="{% url 'agent_version_activate' agent.pk version.pk %}" onsubmit="return confirm('確定正式啟用此版本？目前使用版本將同步切換。');">{% csrf_token %}<button type="submit" class="action-btn">正式啟用此版本</button></form>
+                    {% endif %}
+                    {% if user.role == "CENTRAL_REVIEWER" and version.review_status == "APPROVED" or user.role == "CENTRAL_REVIEWER" and version.review_status == "IN_REVIEW" %}
+                        <a href="{% url 'improvement_create' agent.pk version.pk %}" class="action-btn secondary">提出改善建議</a>
+                    {% endif %}
+                </div>
+
+                <details>
+                    <summary>查看版本設定、資源及審查紀錄</summary>
+                    <div class="subsection"><h4>版本修改說明</h4><p>{{ version.change_description|default:"無" }}</p></div>
+                    <div class="subsection"><h4>知識庫</h4>{% for kb in version.knowledge_bases %}<p>{{ kb.name }}：{{ kb.description }}</p>{% empty %}<p class="muted-note">未使用知識庫</p>{% endfor %}</div>
+                    <div class="subsection"><h4>使用工具</h4>{% for tool in version.tools %}<p>{{ tool.name }}：{{ tool.description }}</p>{% empty %}<p class="muted-note">未使用工具</p>{% endfor %}</div>
+                    {% if not version.resources.exists %}<div class="subsection"><h4>未使用資源的原因</h4><p>{{ version.resource_usage_reason|default:"尚未填寫" }}</p></div>{% endif %}
+                    <div class="subsection"><h4>審查紀錄</h4>{% for review in version.reviews.all %}<p>{{ review.get_decision_display }}｜{{ review.reviewer.username }}｜{{ review.reviewed_at|date:"Y-m-d H:i" }}</p><p>{{ review.reason }}</p>{% empty %}<p class="muted-note">尚無審查紀錄</p>{% endfor %}</div>
+                </details>
+            </article>
+        {% empty %}<p>目前尚無版本資料。</p>{% endfor %}
+        </div>
+    </section>
+
+    <section class="detail-card">
+        <details>
+            <summary>改善建議（供部門參考）</summary>
+            <p class="muted-note">由部門自行評估是否採納，不會自動改變版本狀態。</p>
+            {% for suggestion in suggestions %}<div class="history-row"><strong>來源版本 {{ suggestion.source_version.version_number }}</strong><p>{{ suggestion.suggestion }}</p><p class="muted-note">提出者：{{ suggestion.reviewer.username }}｜{{ suggestion.created_at|date:"Y-m-d H:i" }}</p></div>{% empty %}<p>目前沒有改善建議。</p>{% endfor %}
+        </details>
+    </section>
+
+    <section class="detail-card">
+        <details>
+            <summary>操作紀錄（{{ history|length }}）</summary>
+            {% for record in history %}
+                <div class="history-row"><strong>{{ record.get_action_display|default:record.action }}</strong><p class="muted-note">操作人員：{{ record.changed_by.username }}｜{{ record.created_at|date:"Y-m-d H:i" }}</p>{% if record.remark %}<p>{{ record.remark }}</p>{% endif %}</div>
+            {% empty %}<p>目前尚無操作紀錄。</p>{% endfor %}
+        </details>
+    </section>
+    <a href="{% url 'agent_list' %}" class="back-link">← 返回 Agent 管理列表</a>
+</div>
+{% endblock %}
